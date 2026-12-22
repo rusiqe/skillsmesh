@@ -5,7 +5,7 @@
       "name": "skillmesh",
       "front_man": "skillmesh_guide",
       "hocon": "./skillmesh.network.json",
-      "description": "Find existing DNS skills, inspect their ancestry, verify behaviour and compose evolved skills.",
+      "description": "Discover, evolve and verify DNS engineering skills; audit inventories and review DNS changes.",
       "tags": [
         "discovery",
         "lineage",
@@ -15,7 +15,9 @@
         "Find a DNS skill that supports Cloudflare.",
         "Inspect the lineage of dns-provider@2.",
         "Verify dnssec-policy@2.",
-        "Publish a local evolution called DNS Compliance merging dns-provider@2 and dnssec-policy@2 for provider and DNSSEC checks."
+        "Publish a local evolution called DNS Compliance merging dns-provider@2 and dnssec-policy@2 for provider and DNSSEC checks.",
+        "Find a reusable TTL preflight skill.",
+        "What checks can I run before a DNS record migration?"
       ]
     }
   ],
@@ -77,7 +79,10 @@
       "inspect_lineage",
       "verify_skill",
       "run_skill",
-      "publish_evolution"
+      "publish_evolution",
+      "audit_inventory",
+      "plan_dns_change",
+      "run_inventory_skill"
     ]
   }
 }

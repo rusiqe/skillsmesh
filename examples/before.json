@@ -1,0 +1,26 @@
+[
+  {
+    "name": "example.test",
+    "type": "A",
+    "value": "192.0.2.10",
+    "ttl": 3600
+  },
+  {
+    "name": "www.example.test",
+    "type": "CNAME",
+    "value": "example.test.",
+    "ttl": 3600
+  },
+  {
+    "name": "example.test",
+    "type": "MX",
+    "value": "10 mail.example.test.",
+    "ttl": 3600
+  },
+  {
+    "name": "mail.example.test",
+    "type": "A",
+    "value": "192.0.2.20",
+    "ttl": 3600
+  }
+]

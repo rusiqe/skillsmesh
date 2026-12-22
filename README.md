@@ -86,3 +86,53 @@ Runtime files sourced from skills/agentify-website/runtime/ and kept unmodified.
 The source snapshot was fetched from the default branch on 22 Dec 2026; a single upstream
 commit was not pinned, so confirm and pin before a production submission.
 Third-party license included. Proposed project license: Apache-2.0.
+
+## DNS engineering workspace (v0.2)
+
+The DNS Change Lab accepts **partial, absolute-name JSON inventories**, not BIND
+zone files. Run an advisory inventory audit, compare baseline and proposed RRsets,
+inspect the inverse plan and export a JSON report. Supported record types:
+A, AAAA, CNAME, TXT (single 255-byte text string), MX, NS, CAA, SRV and PTR.
+The audit checks scope, owner names, supported data, TTL bounds and a separate
+300–86400 second operational policy, duplicate records, CNAME conflicts,
+apex aliases, local CNAME loops and inconsistent RRset TTL. It does not validate
+complete authoritative-zone requirements, provider-specific record types,
+delegation, DNSSEC signatures, IDNA conversion or provider semantics.
+Changes compare wire-record data, not provider labels or declared DNSSEC status.
+A blocked plan is never an executable deployment; even a reviewable plan needs
+operator verification. Rollback is an advisory inverse diff and cannot guarantee
+cache rollback.
+
+The versioned registry now has seven seeded nodes and eight executable capabilities.
+The engine's existing syntax/IPv4 checks were tightened/expanded as a code revision;
+old browser snapshots keep their historical IDs and user-authored nodes, while
+current seeded definitions refresh on load. Evidence is re-run, not a signed
+attestation. The assistant exposes three new deterministic inventory tools.
+
+The public resolver comparison sends only intentionally submitted public names
+and types directly to Google and Cloudflare through DNS-over-HTTPS JSON endpoints.
+It compares observed answer data and DNS status, disregarding TTL and ordering.
+Differences may reflect caching, geography or presentation; the AD flag is
+resolver-reported, not local cryptographic proof. No provider secrets or mutations.
+Official API references:
+- https://developers.google.com/speed/public-dns/docs/doh/json
+- https://developers.cloudflare.com/1.1.1.1/encryption/dns-over-https/make-api-requests/dns-json/
+
+### CI / terminal
+Run the exact same deterministic engine without a model key:
+```sh
+npm run dns -- audit example.test examples/after.json
+npm run dns -- plan example.test examples/before.json examples/after.json
+npm run dns -- verify dns-preflight@4
+npm run dns -- run dns-preflight@4 examples/after.json
+```
+Exit 0 = checks passed/plan ready for review, 1 = failing checks or blocked plan,
+2 = invalid input/usage. Warnings are advisory. No automatic DNS writes.
+
+### Next product milestones
+- Content-addressed signed skill packages, pinned engine versions, reproducible
+  evidence, multi-author provenance and public registry with review gates.
+- Full BIND zone ingestion and provider adapters with read-only credentials first,
+  then reviewed dry-run plans with explicit apply and rollback controls.
+- Authoritative DNS tracing, independent DNSSEC validation, split-horizon probes,
+  propagation timelines, and policy-as-code integrations.
