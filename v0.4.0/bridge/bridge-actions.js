@@ -1,0 +1,2 @@
+import {seed,search} from "../lineage.js";
+export const registerActions=actions=>actions.register({name:"search_skills",description:"Search publicly seeded sample skills, not user-local versions.",effect:"read",availability:"bridge",callerOrigins:["http://localhost:8081"],inputSchema:{type:"object",properties:{query:{type:"string",maxLength:500}},required:["query"],additionalProperties:false},execute:({query})=>({ok:true,result:search(seed,query)})});

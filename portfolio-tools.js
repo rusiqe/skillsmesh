@@ -1,3 +1,4 @@
+import {reviewDns} from "./review.js";
 import {auditPortfolio,planPortfolio,planBulkDns,integrations} from "./portfolio.js";
 import {audit,planChange} from "./dns.js";
 const text={type:"string",maxLength:4000000};
@@ -9,6 +10,7 @@ export const portfolioTools=[
  {name:"plan_bulk_dns",description:"Plan supplied baseline and desired DNS inventories across explicit zone targets. No DNS writes.",inputSchema:schema({zones:text},["zones"]),run:a=>planBulkDns(a.zones)}
 ];
 export const localTools=[...portfolioTools,
+ {name:"review_dns_change",description:"Run deterministic preflight, audit, diff and rollback with a seeded skill version. Advisory only.",inputSchema:schema({zone:{type:"string",maxLength:253},before:text,after:text,skillId:{type:"string",maxLength:100}},["zone","before","after"]),run:a=>reviewDns(a.zone,a.before,a.after,a.skillId)},
  {name:"audit_dns_inventory",description:"Audit supplied DNS zone inventory.",inputSchema:schema({zone:{type:"string",maxLength:253},inventory:text},["zone","inventory"]),run:a=>audit(a.inventory,a.zone)},
  {name:"plan_dns_change",description:"Review proposed DNS RRset changes.",inputSchema:schema({zone:{type:"string",maxLength:253},before:text,after:text},["zone","before","after"]),run:a=>planChange(a.before,a.after,a.zone)}
 ];

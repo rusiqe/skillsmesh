@@ -5,13 +5,15 @@
       "name": "skillmesh",
       "front_man": "skillmesh_guide",
       "hocon": "./skillmesh.network.json",
-      "description": "Discover, evolve and verify DNS engineering skills; audit inventories and review DNS changes.",
+      "description": "DNS operations and change assurance powered by versioned, evolving skills.",
       "tags": [
-        "discovery",
-        "lineage",
-        "verification"
+        "DNS",
+        "operations",
+        "change-assurance",
+        "skills"
       ],
       "sample_queries": [
+        "Review a supplied DNS change set with inherited skill evidence and rollback.",
         "Find a DNS skill that supports Cloudflare.",
         "Inspect the lineage of dns-provider@2.",
         "Verify dnssec-policy@2.",
@@ -27,12 +29,12 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "https://rusiqe.github.io"
+    "http://localhost:8081"
   ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Allow the named public demo peer only after visitor consent."
+    "note": "Allow the named local demo peer only after visitor consent."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
@@ -86,7 +88,8 @@
       "list_integrations",
       "audit_portfolio",
       "plan_portfolio_changes",
-      "plan_bulk_dns"
+      "plan_bulk_dns",
+      "review_dns_change"
     ]
   }
 }
