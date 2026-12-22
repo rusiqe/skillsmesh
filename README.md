@@ -111,7 +111,7 @@ attestation. The assistant exposes three new deterministic inventory tools.
 
 The public resolver comparison sends only intentionally submitted public names
 and types directly to Google and Cloudflare through DNS-over-HTTPS JSON endpoints.
-It compares observed answer data and DNS status, disregarding TTL and ordering.
+It compares observed answer data and DNS status, disregarding TTL, ordering and DNSSEC signature-record differences.
 Differences may reflect caching, geography or presentation; the AD flag is
 resolver-reported, not local cryptographic proof. No provider secrets or mutations.
 Official API references:

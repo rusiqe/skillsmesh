@@ -43,7 +43,7 @@ export function parseInventory(raw){
  });
 }
 const key=r=>normalizeName(r.name)+"|"+r.type;
-const canonicalValue=r=>{
+export const canonicalValue=r=>{
  if(["CNAME","NS","PTR"].includes(r.type))return normalizeName(r.value);
  if(["MX","SRV"].includes(r.type)){const p=r.value.trim().split(/\s+/);p[p.length-1]=p.at(-1)==="."?".":normalizeName(p.at(-1));return p.join(" ");}
  if(r.type==="AAAA"&&ipv6(r.value)){let v=r.value.toLowerCase();if(v.includes(".")){const i=v.lastIndexOf(":"),a=v.slice(i+1).split(".").map(Number);v=v.slice(0,i+1)+(a[0]*256+a[1]).toString(16)+":"+(a[2]*256+a[3]).toString(16)}const halves=v.split("::"),left=halves[0]?halves[0].split(":"):[],right=halves[1]?halves[1].split(":"):[];return [...left,...(halves.length===2?Array(8-left.length-right.length).fill("0"):[]),...right].map(n=>parseInt(n,16).toString(16)).join(":");}
