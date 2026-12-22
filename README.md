@@ -216,3 +216,14 @@ read-only adapters for additional marketplaces, snapshot revision fingerprints,
 concurrency/rate limiting, provider-specific dry-run and re-read verification,
 explicit approval bound to an immutable plan, idempotency, audit logs and
 operator-controlled execution. No cross-provider atomicity is assumed.
+
+## Operations console (v0.3.1)
+
+The front end now uses an original compact, light enterprise theme with a
+persistent workspace navigation, data tables, restrained slate/blue palette,
+and separate portfolio, DNS, resolver, skills, assistant and integration views.
+The portfolio table supports column sorting, domain/account search, provider
+filtering and 25-record pagination. CSV/JSON input and change proposals remain
+in an expandable editor; review results are tabular and exportable. No
+commercial UI framework dependency or license is required. The existing
+dependency-free JavaScript engines, API importers and MCP tools are unchanged.

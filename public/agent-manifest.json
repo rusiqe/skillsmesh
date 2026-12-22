@@ -42,7 +42,7 @@
     "reason": "Static browser bundle"
   },
   "theme": {
-    "primary": "#17644e"
+    "primary": "#245a99"
   },
   "linking": {
     "protocol": "nsdeploy-link/v1",
