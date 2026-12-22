@@ -12,7 +12,7 @@ for await(const line of rl){
  if(!Object.hasOwn(msg,"id"))continue;
  const reply=result=>send({jsonrpc:"2.0",id:msg.id,result});
  const error=(code,message)=>send({jsonrpc:"2.0",id:msg.id,error:{code,message}});
- if(msg.method==="initialize"){initialized=true;reply({protocolVersion:versions.includes(msg.params?.protocolVersion)?msg.params.protocolVersion:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:"skillmesh-dns",version:"0.3.0"}})}
+ if(msg.method==="initialize"){initialized=true;reply({protocolVersion:versions.includes(msg.params?.protocolVersion)?msg.params.protocolVersion:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:"skillmesh-dns",version:"0.4.0"}})}
  else if(msg.method==="ping")reply({});
  else if(!initialized)error(-32002,"Initialize first");
  else if(msg.method==="tools/list")reply({tools:localTools.map(({name,description,inputSchema})=>({name,description,inputSchema,annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false}}))});

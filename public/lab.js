@@ -1,8 +1,11 @@
+import {reviewDns,DEFAULT_SKILL} from "./review.js";
+import {recordOperation} from "./operations.js";
+import {capabilities} from "./lineage.js";
 import {audit,planChange,parseInventory,SAMPLE_BEFORE,SAMPLE_AFTER,TYPES} from "./dns.js";
 import {registry} from "./state.js";
 import {resolvePublic} from "./resolver.js";
 const $=s=>document.querySelector(s),e=(tag,text,cls)=>{let n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
-let report=null;
+let report=null;let origin="Example inventory";
 const output=$("#lab-results");
 function card(root,title,cls){let box=e("div",undefined,"report-card");box.append(e("h3",title,cls));root.append(box);return box}
 function issueReport(root,r,title){
@@ -11,10 +14,27 @@ function issueReport(root,r,title){
  for(const i of r.issues)b.append(e("p",i.severity.toUpperCase()+" · "+i.code+" · "+i.owner+" — "+i.message,i.severity==="error"?"fail":"warn"));
 }
 function run(fn){output.replaceChildren();report=null;$("#export-report").disabled=true;try{report=fn();$("#export-report").disabled=false}catch(err){card(output,err.message,"fail")}}
-function samples(){$("#zone").value="example.test";$("#before").value=JSON.stringify(SAMPLE_BEFORE,null,2);$("#after").value=JSON.stringify(SAMPLE_AFTER,null,2);output.replaceChildren();report=null;$("#export-report").disabled=true}
-function skills(){const select=$("#lab-skill"),selected=select.value||"dns-preflight@4";select.replaceChildren(...registry.nodes.map(n=>{const o=e("option",n.name+" · v"+n.version);o.value=n.id;return o}));if(registry.nodes.some(n=>n.id===selected))select.value=selected}
+function samples(){origin="Example inventory";$("#lab-origin").textContent=origin+" · not live DNS";$("#zone").value="example.test";$("#before").value=JSON.stringify(SAMPLE_BEFORE,null,2);$("#after").value=JSON.stringify(SAMPLE_AFTER,null,2);output.replaceChildren();report=null;$("#export-report").disabled=true}
+function skills(){const select=$("#lab-skill"),selected=select.value||DEFAULT_SKILL;select.replaceChildren(...registry.nodes.map(n=>{const o=e("option",n.name+" · v"+n.version);o.value=n.id;return o}));if(registry.nodes.some(n=>n.id===selected))select.value=selected}
 $("#load-example").onclick=samples;samples();skills();window.addEventListener("skillmesh-change",skills);
-for(const id of ["#zone","#before","#after","#lab-skill"])$(id).addEventListener("input",()=>{report=null;$("#export-report").disabled=true;output.replaceChildren()});
+for(const id of ["#zone","#before","#after","#lab-skill"])$(id).addEventListener("input",()=>{if(id!=="#lab-skill"){origin="Edited inventory";$("#lab-origin").textContent=origin+" · not live DNS"}report=null;$("#export-report").disabled=true;output.replaceChildren()});
+$("#review-zone").onclick=()=>run(()=>{
+ const r=reviewDns($("#zone").value,$("#before").value,$("#after").value,$("#lab-skill").value,registry.nodes);
+ registry.evidence[r.skill.id]=r.fixtures;
+ const b=card(output,r.status.replaceAll("_"," ")+" · "+r.zone,r.status==="BLOCKED"?"fail":r.status==="NO_CHANGE"?"pass":"warn");
+ const summary=e("div",undefined,"review-summary");
+ for(const [label,value] of [["Changed RRsets",r.plan.changes.length],["Inherited / new fixtures",r.fixtures.passed+"/"+r.fixtures.total],["Failed skill checks",r.failures.length]]){const d=e("div");d.append(e("small",label),e("strong",String(value)));summary.append(d)}
+ b.append(summary,e("p",r.scope));
+ const evidence=card(output,"Policy evidence · "+r.skill.name+" v"+r.skill.version);
+ evidence.append(e("p",r.skill.lineage.map(n=>n.id).join(" → ")),e("p",r.fixtures.passed+"/"+r.fixtures.total+" synthetic fixtures passed"));
+ const link=e("a","Inspect or evolve skill versions →");link.href="#discover";evidence.append(link);
+ for(const f of r.failures)evidence.append(e("p",f.owner+" · "+capabilities[f.capability].name+" · "+f.severity,f.severity==="error"?"fail":"warn"));
+ issueReport(output,r.plan.baseline,"Baseline");issueReport(output,r.plan.proposed,"Proposed");
+ for(const c of r.plan.changes)card(output,c.type+" · "+c.rrset,c.risk==="review"?"warn":"").append(e("pre","BEFORE\n"+JSON.stringify(c.before,null,2)+"\nAFTER\n"+JSON.stringify(c.after,null,2)));
+ card(output,"Rollback preview").append(e("pre",JSON.stringify(r.plan.rollback,null,2)));
+ recordOperation({workflow:"DNS change review",target:r.zone,status:r.status,summary:r.plan.changes.length+" RRsets · "+r.fixtures.passed+"/"+r.fixtures.total+" fixtures",page:"lab",origin});
+ window.dispatchEvent(new Event("skillmesh-change"));return r;
+});
 $("#audit-zone").onclick=()=>run(()=>{const r=audit($("#after").value,$("#zone").value);issueReport(output,r,"Proposed inventory");return r});
 $("#plan-zone").onclick=()=>run(()=>{const r=planChange($("#before").value,$("#after").value,$("#zone").value);let b=card(output,r.status+" · "+r.changes.length+" changed RRsets",r.status==="BLOCKED"?"fail":"pass");b.append(e("p",r.scope));issueReport(output,r.baseline,"Baseline");issueReport(output,r.proposed,"Proposed");
  for(const c of r.changes){const b=card(output,c.type+" · "+c.rrset,c.risk==="review"?"warn":"");b.append(e("pre","BEFORE\n"+JSON.stringify(c.before,null,2)+"\nAFTER\n"+JSON.stringify(c.after,null,2)))}const rollback=card(output,"Rollback preview");rollback.append(e("pre",JSON.stringify(r.rollback,null,2)));return r});

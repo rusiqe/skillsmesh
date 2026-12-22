@@ -1,10 +1,10 @@
 # SkillMesh
-Don't reinvent intelligence. Evolve it.
+DNS operations and change assurance powered by versioned, evolving skills.
 
-Working local prototype for the Open Agentic Web Challenge. SkillMesh is an evolutionary
-registry of versioned executable capabilities. Discover an existing DNS skill, trace
-ancestry, merge compatible versions, verify inherited tests and run synthetic records.
-The official browser runtime exposes those same operations as agent tools.
+Working local prototype for the Open Agentic Web Challenge. Audit domain portfolios,
+review proposed DNS changes and export evidence with rollback previews. The underlying
+skill registry supports discovery, lineage, compatible version composition and inherited
+verification. The official browser runtime exposes the same deterministic operations as agent tools.
 
 ## Start the two local origins (Node 22+)
 No npm dependencies are required. In separate terminals:
@@ -227,3 +227,34 @@ filtering and 25-record pagination. CSV/JSON input and change proposals remain
 in an expandable editor; review results are tabular and exportable. No
 commercial UI framework dependency or license is required. The existing
 dependency-free JavaScript engines, API importers and MCP tools are unchanged.
+
+## DNS operations and change assurance (v0.4)
+
+The default workspace is now an operator overview showing the current local
+domain inventory, portfolio findings and session review activity. Domain
+portfolios, DNS change review and public resolver comparison are the primary
+workflows; the skill registry and agent assistant are developer tools.
+
+**Run change review** combines the chosen skill's version and ancestry, synthetic
+fixture results, actual proposed-record capability checks, baseline/proposed
+audits, the RRset diff and the advisory inverse plan in one exportable JSON
+report. Invalid inventories, failing fixtures and failing required skill checks
+block review. TTL policy findings are advisory warnings. A successful result is
+REVIEW_REQUIRED or NO_CHANGE, never approval or provider execution. Additional
+provider and DNSSEC checks require explicit inventory metadata. The operator
+can choose an evolved version in the registry and use it in the DNS review.
+Export evidence before closing the session. Session activity is in memory only;
+the history describes past runs, not current input state.
+
+The shared deterministic engine is exposed in the browser, CLI and local MCP.
+CLI and MCP use seeded skill versions; the browser can also use its local
+evolutions. Example:
+
+```sh
+npm run dns -- review example.test examples/before.json examples/after.json dns-preflight@4
+```
+
+Local MCP tool: `review_dns_change`, with JSON-string baseline and proposed
+inventories, zone and optional seeded skillId. Browser agent action uses the
+same review engine. The overview intentionally shows no connected provider
+accounts, live monitoring or automatic deployment.
