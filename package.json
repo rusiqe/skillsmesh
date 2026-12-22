@@ -1,6 +1,6 @@
 {
   "name": "skillmesh",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,9 @@
     "test": "node --test tests/*.test.mjs",
     "peer": "node vendor/agentic-web/scripts/serve_site.mjs peer --port 8081 --open-as localhost",
     "peer:build": "node vendor/agentic-web/scripts/build_network.mjs peer/dns_policy.hocon --manifest peer/agent-manifest.json",
-    "dns": "node scripts/dns-cli.mjs"
+    "dns": "node scripts/dns-cli.mjs",
+    "portfolio": "node scripts/portfolio-cli.mjs",
+    "mcp": "node scripts/skillmesh-mcp.mjs"
   },
   "engines": {
     "node": ">=22"

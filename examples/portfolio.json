@@ -1,0 +1,30 @@
+[
+  {
+    "domain": "atlas.example",
+    "source": "namecheap",
+    "account": "demo",
+    "expires": "2027-01-03",
+    "autoRenew": false,
+    "locked": true,
+    "nameservers": [
+      "ns1.example.net",
+      "ns2.example.net"
+    ]
+  },
+  {
+    "domain": "atlas.example",
+    "source": "sedo",
+    "account": "demo",
+    "listed": true,
+    "price": 1500,
+    "currency": "USD"
+  },
+  {
+    "domain": "beacon.example",
+    "source": "sedo",
+    "account": "demo",
+    "listed": true,
+    "price": 2500,
+    "currency": "USD"
+  }
+]

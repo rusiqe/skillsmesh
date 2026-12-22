@@ -136,3 +136,83 @@ Exit 0 = checks passed/plan ready for review, 1 = failing checks or blocked plan
   then reviewed dry-run plans with explicit apply and rollback controls.
 - Authoritative DNS tracing, independent DNSSEC validation, split-horizon probes,
   propagation timelines, and policy-as-code integrations.
+
+## Domain portfolio operations (v0.3)
+
+The workbench treats each (domain, provider source, account alias) as a distinct
+record. Import up to 5,000 CSV/JSON rows, review expiry and listing issues, then
+propose **explicit target patches**. Fields supported for advisory planning:
+registrar auto-renew/nameservers, marketplace listing status/price/currency.
+The plan refuses unknown targets, absent baseline fields, unsupported changes
+and invalid prices. It emits before/after fields and an inverse proposal.
+The DNS multi-zone planner handles up to 100 explicit zone targets and blocks
+the batch if any zone has blocking errors. No writes or financial transactions
+are implemented. Inventory input stays in the browser until downloaded or
+deliberately supplied to an agent, whose provider may process the data.
+
+### Local read-only integrations
+
+Use the Python 3 standard-library importer on a trusted local workstation. Set
+your existing credentials via a secure environment or secrets manager, never paste
+them into the website, commit, command-line argument, or chat. Save outputs
+privately. Provider eligibility, permissions and endpoint connectivity must be
+confirmed with the actual accounts. The adapters have mocked-response tests,
+not authenticated integration tests. They never register, list, sell or renew domains.
+
+| Provider | Import | Environment variable names |
+| --- | --- | --- |
+| Namecheap | Domain list, expiry, locked, auto-renew | NAMECHEAP_API_USER, NAMECHEAP_API_KEY, NAMECHEAP_USERNAME, NAMECHEAP_CLIENT_IP |
+| Cloudflare | Zones and separate raw DNS records | CLOUDFLARE_API_TOKEN (Zone Read; DNS Read for records) |
+| Sedo | Domain listing state, price, currency | SEDO_PARTNER_ID, SEDO_SIGN_KEY, SEDO_USERNAME, SEDO_PASSWORD |
+
+```sh
+python3 scripts/provider-import.py namecheap --account primary > registrar.json
+python3 scripts/provider-import.py cloudflare --account primary > zones.json
+python3 scripts/provider-import.py sedo --account primary > listings.json
+python3 scripts/provider-import.py cloudflare-records --zone-id YOUR_ZONE_ID > raw-dns.json
+```
+
+Namecheap requires an API-enabled account and an approved client IP. Its API
+requires credential query parameters; the importer never logs URLs and refuses
+redirects. Sedo's documented DomainList XML API is called via POST. Cloudflare
+records are intentionally raw because automatic TTL and structured/proxied
+records require provider-specific normalization. Split large imports into batches.
+
+Official references:
+- https://www.namecheap.com/support/api/methods/domains/get-list/
+- https://developers.cloudflare.com/api/zones/methods/list/
+- https://developers.cloudflare.com/api/dns/records/methods/list/
+- https://api.sedo.com/apidocs/v1/Basic/functions/sedoapi_DomainList.html
+
+### Portfolio CLI and local MCP
+
+```sh
+npm run portfolio -- audit examples/portfolio.json 2026-12-22
+npm run portfolio -- plan examples/portfolio.json examples/portfolio-patches.json
+npm run portfolio -- dns examples/bulk-zones.json
+node scripts/skillmesh-mcp.mjs
+```
+
+Configure a compatible local MCP host to launch the server using `node` and the
+absolute path to `scripts/skillmesh-mcp.mjs`, rather than the npm wrapper (stdio
+must be pure JSON-RPC). Example host configuration:
+
+```json
+{"mcpServers":{"skillmesh":{"command":"node","args":["/absolute/path/to/skillmesh/scripts/skillmesh-mcp.mjs"]}}}
+```
+
+The dependency-free server implements the legacy initialization and tools
+request subset (2025-11-25 and earlier versions) with six local read-only
+tools. Tested with JSON-RPC subprocess messages, not yet with a third-party host
+or the 2026-07-28 specification. It exposes no HTTP endpoint, provider credentials,
+network fetches or write capabilities. The browser's Open Agentic Web assistant
+also exposes four new portfolio tools in its own runtime.
+
+Run `npm run check` and `python3 -m unittest discover -s tests -p '*_test.py'`.
+Provider APIs are mocked during tests.
+
+Future work: account-level encrypted credential storage and authorization,
+read-only adapters for additional marketplaces, snapshot revision fingerprints,
+concurrency/rate limiting, provider-specific dry-run and re-read verification,
+explicit approval bound to an immutable plan, idempotency, audit logs and
+operator-controlled execution. No cross-provider atomicity is assumed.

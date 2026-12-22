@@ -1,3 +1,4 @@
+import {portfolioTools,callTool} from "./portfolio-tools.js";
 import {audit,planChange,parseInventory} from "./dns.js";
 import {capabilities} from "./lineage.js";
 import {registry} from "./state.js";
@@ -8,6 +9,7 @@ export const registerActions=actions=>{
  register("audit_inventory","Audit supplied JSON DNS records locally, including owner, record data, CNAME conflicts and RRset TTL consistency. No network calls.","read",{zone,inventory},["zone","inventory"],a=>audit(a.inventory,a.zone));
  register("plan_dns_change","Compare provided baseline and proposed JSON inventories and produce a reviewable non-executable change and reverse plan.","read",{zone,before:inventory,after:inventory},["zone","before","after"],a=>planChange(a.before,a.after,a.zone));
  register("run_inventory_skill","Execute a versioned skill on provided JSON inventory, not production DNS.","read",{id:{type:"string",maxLength:100},inventory},["id","inventory"],a=>registry.run(a.id,parseInventory(a.inventory)));
+ for(const tool of portfolioTools)register(tool.name,tool.description,"read",tool.inputSchema.properties,tool.inputSchema.required,a=>callTool(tool.name,a));
  const id={type:"string",minLength:1,maxLength:100};
  register("search_skills","Search actual catalog by task words and tags. Use before suggesting an existing skill.","read",{query:{type:"string",maxLength:500}},["query"],a=>registry.search(a.query));
  register("inspect_lineage","Read actual ancestors and observed test evidence for an exact version ID.","read",{id},["id"],a=>registry.inspect(a.id));

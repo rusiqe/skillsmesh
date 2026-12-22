@@ -1,0 +1,26 @@
+[
+  {
+    "domain": "atlas.example",
+    "source": "namecheap",
+    "account": "demo",
+    "set": {
+      "autoRenew": true
+    }
+  },
+  {
+    "domain": "atlas.example",
+    "source": "sedo",
+    "account": "demo",
+    "set": {
+      "price": 1750
+    }
+  },
+  {
+    "domain": "beacon.example",
+    "source": "sedo",
+    "account": "demo",
+    "set": {
+      "listed": false
+    }
+  }
+]

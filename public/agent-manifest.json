@@ -82,7 +82,11 @@
       "publish_evolution",
       "audit_inventory",
       "plan_dns_change",
-      "run_inventory_skill"
+      "run_inventory_skill",
+      "list_integrations",
+      "audit_portfolio",
+      "plan_portfolio_changes",
+      "plan_bulk_dns"
     ]
   }
 }
