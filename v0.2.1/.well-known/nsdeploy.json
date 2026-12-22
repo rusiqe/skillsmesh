@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "skillmesh",
+      "front_man": "skillmesh_guide",
+      "aliases": [
+        "skillmesh",
+        "skillmesh_guide"
+      ],
+      "url": "skillmesh"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

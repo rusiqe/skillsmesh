@@ -1,4 +1,4 @@
-import {hostname,normalizeName,TYPES} from "./dns.js";
+import {hostname,normalizeName,TYPES,canonicalValue} from "./dns.js";
 const endpoints=[["Google","https://dns.google/resolve"],["Cloudflare","https://cloudflare-dns.com/dns-query"]];
 export const normalizeResponse=(data)=>{
  if(!Number.isInteger(data.Status))throw Error("Unexpected resolver response");
@@ -7,7 +7,9 @@ export const normalizeResponse=(data)=>{
 };
 export function compareResponses(results){
  if(results.some(r=>r.error||r.truncated))return "INCONCLUSIVE";
- const signature=r=>JSON.stringify([r.status,[...new Set(r.answers.map(a=>JSON.stringify([normalizeName(a.name),a.type,a.data])))].sort()]);
+ const names={1:"A",28:"AAAA",5:"CNAME",16:"TXT",15:"MX",2:"NS",257:"CAA",33:"SRV",12:"PTR"};
+ // Signatures may legitimately differ between validating resolvers; compare the data RRsets.
+ const signature=r=>JSON.stringify([r.status,[...new Set(r.answers.filter(a=>a.type!==46).map(a=>JSON.stringify([normalizeName(a.name),a.type,canonicalValue({type:names[a.type],value:a.data})])))].sort()]);
  return signature(results[0])===signature(results[1])?"MATCH":"DIFFER";
 }
 export async function resolvePublic(name,type,fetcher=fetch){
@@ -17,5 +19,5 @@ export async function resolvePublic(name,type,fetcher=fetch){
   try{const response=await fetcher(url,{headers:{Accept:"application/dns-json"},signal:AbortSignal.timeout(10000),credentials:"omit",referrerPolicy:"no-referrer"});if(!response.ok)throw Error("HTTP "+response.status);return {resolver,...normalizeResponse(await response.json())};}
   catch(e){return {resolver,error:e.name==="TimeoutError"?"Request timed out":String(e.message).slice(0,200)}}
  }));
- return {name:normalizeName(name),type,results,comparison:compareResponses(results),checkedAt:new Date().toISOString(),scope:"Public recursive resolver snapshots; disagreement can be normal; AD is resolver-reported, not local validation."};
+ return {name:normalizeName(name),type,results,comparison:compareResponses(results),checkedAt:new Date().toISOString(),scope:"Public recursive resolver snapshots; compares data RRsets, ignoring TTL, answer order and RRSIG; disagreement can be normal; AD is resolver-reported, not local validation."};
 }
