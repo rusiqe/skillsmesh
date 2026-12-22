@@ -1,0 +1,17 @@
+import {PORTFOLIO_SAMPLE,PATCH_SAMPLE,auditPortfolio,planPortfolio,planBulkDns,integrations} from "./portfolio.js";
+import {SAMPLE_BEFORE,SAMPLE_AFTER} from "./dns.js";
+const $=s=>document.querySelector(s),el=(tag,text,cls)=>{let n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+const pretty=v=>JSON.stringify(v,null,2);let report;
+const root=$("#portfolio-results");
+function box(title,cls){const node=el("div",undefined,"report-card");node.append(el("h3",title,cls));root.append(node);return node}
+function reset(){report=null;$("#portfolio-export").disabled=true;root.replaceChildren()}
+function show(fn){reset();try{report=fn();$("#portfolio-export").disabled=false}catch(err){box(err.message,"fail")}}
+function sample(){$("#portfolio-inventory").value=pretty(PORTFOLIO_SAMPLE);$("#portfolio-patches").value=pretty(PATCH_SAMPLE);$("#bulk-zone-input").value=pretty([{zone:"example.test",source:"manual",account:"demo",before:SAMPLE_BEFORE,after:SAMPLE_AFTER}]);reset()}
+for(const i of integrations){const card=el("div",undefined,"integration-card");card.append(el("h3",i.name),el("span",i.status,i.status==="Planned"?"pill":"tag"),el("p",i.role+" · "+i.abilities.join(" · ")));if(i.docs){const a=el("a","API documentation");a.href=i.docs;a.target="_blank";a.rel="noopener noreferrer";card.append(a)}$("#integration-cards").append(card)}
+$("#portfolio-example").onclick=sample;sample();
+for(const id of ["#portfolio-inventory","#portfolio-patches","#bulk-zone-input"])$(id).addEventListener("input",reset);
+$("#portfolio-file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;reset();if(f.size>4000000){box("Import exceeds 4 MB","fail");return}$("#portfolio-inventory").value=await f.text()});
+$("#portfolio-audit").onclick=()=>show(()=>{const r=auditPortfolio($("#portfolio-inventory").value);const b=box(r.domains+" domains · "+r.rows+" source records · "+r.issues.length+" issues");b.append(el("p",Object.entries(r.bySource).map(([k,v])=>k+": "+v).join(" · ")));r.issues.forEach(i=>b.append(el("p",i.domain+" · "+i.source+" · "+i.code+(i.days===undefined?"":" · "+i.days+" days"),i.severity==="error"?"fail":"warn")));return r});
+$("#portfolio-plan").onclick=()=>show(()=>{const r=planPortfolio($("#portfolio-inventory").value,$("#portfolio-patches").value);box(r.status+" · "+r.operations.length+" proposed operations · "+r.blocked.length+" blocked",r.blocked.length?"fail":"pass").append(el("p",r.scope));for(const b of r.blocked)box(b.target.domain+" · "+b.target.source,"fail").append(el("p",b.reason));for(const o of r.operations)box(o.target.domain+" · "+o.target.source+" / "+o.target.account).append(el("pre","BEFORE\n"+pretty(o.before)+"\nAFTER\n"+pretty(o.after)+"\nINVERSE\n"+pretty(o.rollback)));return r});
+$("#bulk-dns-plan").onclick=()=>show(()=>{const r=planBulkDns($("#bulk-zone-input").value);box(r.status+" · "+r.zones.length+" zones",r.status==="BLOCKED"?"fail":"pass").append(el("p",r.scope));for(const z of r.zones)box(z.target.domain+" · "+z.plan.status).append(el("pre",pretty({changes:z.plan.changes,issues:z.plan.proposed.issues,rollback:z.plan.rollback})));return r});
+$("#portfolio-export").onclick=()=>{if(!report)return;const u=URL.createObjectURL(new Blob([pretty(report)],{type:"application/json"})),a=el("a");a.href=u;a.download="skillmesh-portfolio-review.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
