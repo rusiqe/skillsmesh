@@ -1,0 +1,2 @@
+export const policy={source:"SkillMesh DNS policy demo publisher",synthetic:true,required:["Record syntax","IPv4 address","Provider coverage","DNSSEC policy"],notes:"The DNSSEC check only evaluates the supplied inventory status, not cryptographic signatures."};
+export const registerActions=actions=>actions.register({name:"read_policy",description:"Read the public sample DNS compliance policy and its limits.",effect:"read",availability:"bridge",callerOrigins:["http://127.0.0.1:8080"],inputSchema:{type:"object",properties:{},additionalProperties:false},execute:()=>policy});

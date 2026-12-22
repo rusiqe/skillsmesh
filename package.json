@@ -1,0 +1,17 @@
+{
+  "name": "skillmesh",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node vendor/agentic-web/scripts/serve_site.mjs public --port 8080",
+    "build": "node vendor/agentic-web/scripts/build_network.mjs public/skillmesh.hocon --manifest public/agent-manifest.json",
+    "check": "npm run build -- --check && npm run peer:build -- --check && npm test",
+    "test": "node --test tests/*.test.mjs",
+    "peer": "node vendor/agentic-web/scripts/serve_site.mjs peer --port 8081 --open-as localhost",
+    "peer:build": "node vendor/agentic-web/scripts/build_network.mjs peer/dns_policy.hocon --manifest peer/agent-manifest.json"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

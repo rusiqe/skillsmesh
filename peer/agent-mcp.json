@@ -1,0 +1,7 @@
+{
+  "protocol": "nsdeploy-agent-mcp/v1",
+  "network": "dns_policy",
+  "front_man": "policy_guide",
+  "available": false,
+  "reason": "Static browser bundle"
+}

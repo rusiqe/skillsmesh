@@ -1,0 +1,73 @@
+{
+  "brand": "DNS Policy Demo",
+  "networks": [
+    {
+      "name": "dns_policy",
+      "front_man": "policy_guide",
+      "hocon": "./dns_policy.network.json",
+      "description": "Inspect synthetic DNS compliance policy requirements.",
+      "tags": [
+        "DNS",
+        "policy"
+      ],
+      "sample_queries": [
+        "What checks does your DNS policy require?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "No remote peers enabled in this local milestone."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "dns_policy",
+    "front_man": "policy_guide",
+    "available": false,
+    "reason": "Static browser bundle"
+  },
+  "theme": {
+    "primary": "#17644e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "dns_policy",
+        "front_man": "policy_guide",
+        "aliases": [
+          "dns_policy",
+          "policy_guide"
+        ],
+        "url": "dns_policy"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./policy.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "read_policy"
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "brand": "SkillMesh",
+  "networks": [
+    {
+      "name": "skillmesh",
+      "front_man": "skillmesh_guide",
+      "hocon": "./skillmesh.network.json",
+      "description": "Find existing DNS skills, inspect their ancestry, verify behaviour and compose evolved skills.",
+      "tags": [
+        "discovery",
+        "lineage",
+        "verification"
+      ],
+      "sample_queries": [
+        "Find a DNS skill that supports Cloudflare.",
+        "Inspect the lineage of dns-provider@2.",
+        "Verify dnssec-policy@2.",
+        "Publish a local evolution called DNS Compliance merging dns-provider@2 and dnssec-policy@2 for provider and DNSSEC checks."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://localhost:8081"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Allow the named local demo peer only after visitor consent."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "skillmesh",
+    "front_man": "skillmesh_guide",
+    "available": false,
+    "reason": "Static browser bundle"
+  },
+  "theme": {
+    "primary": "#17644e"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "skillmesh",
+        "front_man": "skillmesh_guide",
+        "aliases": [
+          "skillmesh",
+          "skillmesh_guide"
+        ],
+        "url": "skillmesh"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "search_skills",
+      "inspect_lineage",
+      "verify_skill",
+      "run_skill",
+      "publish_evolution"
+    ]
+  }
+}
