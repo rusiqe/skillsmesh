@@ -25,12 +25,12 @@
     "byok_router": "https://api.otari.ai/api/v1"
   },
   "allowed_peers": [
-    "http://localhost:8081"
+    "https://rusiqe.github.io"
   ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Allow the named local demo peer only after visitor consent."
+    "note": "Allow the named public demo peer only after visitor consent."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",
